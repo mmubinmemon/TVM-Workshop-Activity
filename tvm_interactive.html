@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVM Interactive Visualizer - Workshop Activities</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --panel-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-green: #10b981;
+            --accent-blue: #4f46e5;      /* Brand Indigo */
+            --accent-red: #f43f5e;       /* Rose */
+            --border-color: #e2e8f0;
+            --tab-active: #4f46e5;
+            --tab-inactive: #f1f5f9;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            max-width: 1200px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: var(--tab-inactive);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background-color: var(--tab-active);
+            color: white;
+            border-color: var(--tab-active);
+            box-shadow: 0 4px 10px 0 rgba(79, 70, 229, 0.2);
+        }
+
+        /* Content Container */
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .tab-content.active {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        h2, h3 { 
+            font-family: 'Outfit', sans-serif;
+            margin-top: 0; 
+            color: var(--text-main); 
+            font-weight: 700;
+        }
+        
+        h2 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+        h3 { font-size: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;}
+        
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .input-group { margin-bottom: 1rem; }
+        label {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input {
+            width: 100%;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.55rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: all 0.2s;
+        }
+
+        input:focus { 
+            outline: none; 
+            border-color: var(--accent-blue); 
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .results {
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .stat-box {
+            background-color: var(--bg-color);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--accent-blue);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stat-box.success { border-left-color: var(--accent-green); }
+        .stat-box.danger { border-left-color: var(--accent-red); }
+        
+        .stat-box.full-width { grid-column: 1 / -1; }
+
+        .stat-title {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.15rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 380px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('activity1', this)">1. The Latte Factor</button>
+        <button class="tab-btn" onclick="openTab('activity2', this)">2. The Car Loan Trap</button>
+        <button class="tab-btn" onclick="openTab('activity3', this)">3. The Millionaire Blueprint</button>
+    </div>
+
+    <!-- ACTIVITY 1: LATTE FACTOR -->
+    <div id="activity1" class="tab-content active">
+        <div class="panel controls">
+            <div>
+                <h2>☕ The Latte Factor</h2>
+                <p class="subtitle">See how skipping small daily habits and compounding that cash translates into long-term wealth.</p>
+
+                <div class="input-group">
+                    <label>Monthly Contribution ($)</label>
+                    <input type="number" id="act1-pmt" value="160" min="0" step="10">
+                </div>
+                <div class="input-group">
+                    <label>Annual Interest Rate (%)</label>
+                    <input type="number" id="act1-rate" value="8" min="0" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label>Years to Grow</label>
+                    <input type="number" id="act1-years" value="10" min="1" max="50">
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="stat-box full-width">
+                    <div class="stat-title">Total Principal Contributed</div>
+                    <div class="stat-value" id="val-act1-principal">$19,200</div>
+                </div>
+                <div class="stat-box success full-width">
+                    <div class="stat-title">Future Value (Total Wealth)</div>
+                    <div class="stat-value" id="val-act1-fv">$29,183</div>
+                </div>
+            </div>
+        </div>
+        <div class="panel visualization">
+            <h3>Wealth Growth Over Time</h3>
+            <div class="chart-container"><canvas id="chart1"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ACTIVITY 2: CAR LOAN TRAP -->
+    <div id="activity2" class="tab-content">
+        <div class="panel controls">
+            <div>
+                <h2>🚗 The Car Dealership Trap</h2>
+                <p class="subtitle">Compare short vs long-term terms. Dealers push lower payments, but calculate the real cost of debt.</p>
+
+                <div class="input-group">
+                    <label>Car Price (Loan Amount in $)</label>
+                    <input type="number" id="act2-principal" value="25000" min="1000" step="1000">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;">
+                    <div>
+                        <h4 style="margin: 0 0 6px 0; font-size: 0.8rem; color: var(--accent-blue);">Option A (3-Year)</h4>
+                        <div class="input-group">
+                            <label>Rate (%)</label>
+                            <input type="number" id="act2-rateA" value="4.5" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Term (Yrs)</label>
+                            <input type="number" id="act2-yearsA" value="3" min="1">
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin: 0 0 6px 0; font-size: 0.8rem; color: var(--accent-red);">Option B (6-Year)</h4>
+                        <div class="input-group">
+                            <label>Rate (%)</label>
+                            <input type="number" id="act2-rateB" value="6.5" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Term (Yrs)</label>
+                            <input type="number" id="act2-yearsB" value="6" min="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="stat-box">
+                    <div class="stat-title">A: Monthly PMT</div>
+                    <div class="stat-value" id="val-act2-pmtA" style="color: var(--accent-blue)">$0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">B: Monthly PMT</div>
+                    <div class="stat-value" id="val-act2-pmtB" style="color: var(--accent-red)">$0</div>
+                </div>
+                <div class="stat-box full-width danger">
+                    <div class="stat-title">Extra Interest Paid in Option B</div>
+                    <div class="stat-value" id="val-act2-diff">$0</div>
+                </div>
+            </div>
+        </div>
+        <div class="panel visualization">
+            <h3>Total Cost Breakdown</h3>
+            <div class="chart-container"><canvas id="chart2"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ACTIVITY 3: MILLIONAIRE BLUEPRINT -->
+    <div id="activity3" class="tab-content">
+        <div class="panel controls">
+            <div>
+                <h2>💰 The Millionaire Blueprint</h2>
+                <p class="subtitle">Calculate how much you need to invest annually to hit $1,000,000 by retirement age.</p>
+
+                <div class="input-group">
+                    <label>Target Amount ($)</label>
+                    <input type="number" id="act3-target" value="1000000" min="100000" step="50000">
+                </div>
+                <div class="input-group">
+                    <label>Expected Annual Return (%)</label>
+                    <input type="number" id="act3-rate" value="9" min="1" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label>Target Retirement Age</label>
+                    <input type="number" id="act3-retireAge" value="60" min="30" max="100">
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="stat-box full-width success">
+                    <div class="stat-title">Start at Age 20 (40 yrs growth)</div>
+                    <div class="stat-value" id="val-act3-pmt20" style="color: var(--accent-green)">$0 / year</div>
+                </div>
+                <div class="stat-box full-width danger">
+                    <div class="stat-title">Start at Age 30 (30 yrs growth)</div>
+                    <div class="stat-value" id="val-act3-pmt30" style="color: var(--accent-red)">$0 / year</div>
+                </div>
+            </div>
+        </div>
+        <div class="panel visualization">
+            <h3>Required Annual Savings (Cost of Waiting)</h3>
+            <div class="chart-container"><canvas id="chart3"></canvas></div>
+        </div>
+    </div>
+
+    <script>
+        // --- Chart.js Global Settings ---
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.borderColor = '#e2e8f0';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+
+        const formatCurrency = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+
+        // --- Activity 1: Latte Factor ---
+        const ctx1 = document.getElementById('chart1').getContext('2d');
+        let chart1 = new Chart(ctx1, {
+            type: 'line',
+            data: { labels: [], datasets: [
+                { label: 'Total Future Value', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.3 },
+                { label: 'Principal Contributed', data: [], borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.05)', fill: true, tension: 0.3 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + formatCurrency(c.parsed.y) } } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => '$' + v.toLocaleString() } } } }
+        });
+
+        function updateAct1() {
+            const pmt = parseFloat(document.getElementById('act1-pmt').value) || 0;
+            const rate = (parseFloat(document.getElementById('act1-rate').value) || 0) / 100 / 12;
+            const years = parseInt(document.getElementById('act1-years').value) || 0;
+
+            let labels = [], principalData = [], fvData = [];
+            let currP = 0, currFV = 0;
+
+            labels.push('Yr 0'); principalData.push(0); fvData.push(0);
+
+            for (let y = 1; y <= years; y++) {
+                labels.push('Yr ' + y);
+                currP = pmt * (y * 12);
+                currFV = rate === 0 ? currP : pmt * ((Math.pow(1 + rate, y * 12) - 1) / rate);
+                principalData.push(currP);
+                fvData.push(currFV);
+            }
+
+            document.getElementById('val-act1-principal').innerText = formatCurrency(currP);
+            document.getElementById('val-act1-fv').innerText = formatCurrency(currFV);
+
+            chart1.data.labels = labels;
+            chart1.data.datasets[0].data = fvData;
+            chart1.data.datasets[1].data = principalData;
+            chart1.update();
+        }
+
+        // --- Activity 2: Car Loan Trap ---
+        const ctx2 = document.getElementById('chart2').getContext('2d');
+        let chart2 = new Chart(ctx2, {
+            type: 'bar',
+            data: { labels: ['Option A (3-Year)', 'Option B (6-Year)'], datasets: [
+                { label: 'Principal (Car Price)', data: [], backgroundColor: '#4f46e5', borderRadius: 4 },
+                { label: 'Total Interest Paid', data: [], backgroundColor: '#f43f5e', borderRadius: 4 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, ticks: { callback: (v) => '$' + v.toLocaleString() } } }, plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + formatCurrency(c.parsed.y) } } } }
+        });
+
+        function calcLoan(P, annualRate, years) {
+            if (annualRate === 0) return { pmt: P / (years * 12), total: P, interest: 0 };
+            const r = (annualRate / 100) / 12;
+            const n = years * 12;
+            const pmt = P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+            const total = pmt * n;
+            return { pmt, total, interest: total - P };
+        }
+
+        function updateAct2() {
+            const P = parseFloat(document.getElementById('act2-principal').value) || 0;
+            const resA = calcLoan(P, parseFloat(document.getElementById('act2-rateA').value)||0, parseInt(document.getElementById('act2-yearsA').value)||1);
+            const resB = calcLoan(P, parseFloat(document.getElementById('act2-rateB').value)||0, parseInt(document.getElementById('act2-yearsB').value)||1);
+
+            document.getElementById('val-act2-pmtA').innerText = formatCurrency(resA.pmt) + ' / mo';
+            document.getElementById('val-act2-pmtB').innerText = formatCurrency(resB.pmt) + ' / mo';
+            document.getElementById('val-act2-diff').innerText = formatCurrency(resB.interest - resA.interest);
+
+            chart2.data.datasets[0].data = [P, P];
+            chart2.data.datasets[1].data = [resA.interest, resB.interest];
+            chart2.update();
+        }
+
+        // --- Activity 3: Millionaire Blueprint ---
+        const ctx3 = document.getElementById('chart3').getContext('2d');
+        let chart3 = new Chart(ctx3, {
+            type: 'bar',
+            data: { labels: ['Start at 20', 'Start at 30'], datasets: [
+                { label: 'Required Annual PMT', data: [], backgroundColor: ['#10b981', '#f43f5e'], borderRadius: 6 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => 'Annual Savings Needed: ' + formatCurrency(c.parsed.y) } } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => '$' + v.toLocaleString() } } } }
+        });
+
+        function updateAct3() {
+            const fv = parseFloat(document.getElementById('act3-target').value) || 0;
+            const rate = (parseFloat(document.getElementById('act3-rate').value) || 0) / 100;
+            const retireAge = parseInt(document.getElementById('act3-retireAge').value) || 60;
+            
+            const years20 = Math.max(1, retireAge - 20);
+            const years30 = Math.max(1, retireAge - 30);
+
+            const pmt20 = rate === 0 ? fv / years20 : fv * (rate / (Math.pow(1 + rate, years20) - 1));
+            const pmt30 = rate === 0 ? fv / years30 : fv * (rate / (Math.pow(1 + rate, years30) - 1));
+
+            document.getElementById('val-act3-pmt20').innerText = formatCurrency(pmt20) + ' / year';
+            document.getElementById('val-act3-pmt30').innerText = formatCurrency(pmt30) + ' / year';
+
+            chart3.data.labels = [`Start at 20 (${years20} yrs)`, `Start at 30 (${years30} yrs)`];
+            chart3.data.datasets[0].data = [pmt20, pmt30];
+            chart3.update();
+        }
+
+        // --- Event Listeners & Tab Logic ---
+        function openTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        document.querySelectorAll('#activity1 input').forEach(i => i.addEventListener('input', updateAct1));
+        document.querySelectorAll('#activity2 input').forEach(i => i.addEventListener('input', updateAct2));
+        document.querySelectorAll('#activity3 input').forEach(i => i.addEventListener('input', updateAct3));
+
+        // Initial calls
+        updateAct1(); updateAct2(); updateAct3();
+    </script>
+</body>
+</html>

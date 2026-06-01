@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workshop Activity Worksheet: The TVM Challenge</title>
+    <!-- Google Fonts: Outfit (Headings) and Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #ffffff;
+            --bg-accent: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --brand-primary: #4f46e5;
+            --brand-success: #10b981;
+            --brand-warning: #f59e0b;
+            --brand-danger: #ef4444;
+            --border-color: #e2e8f0;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .worksheet-header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .title-area h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .title-area p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .print-btn {
+            background-color: var(--bg-accent);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .print-btn:hover {
+            background-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .intro-alert {
+            background-color: #f0fdf4;
+            border-left: 4px solid var(--brand-success);
+            padding: 1.25rem;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin-bottom: 2.5rem;
+        }
+
+        .intro-alert-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: #14532d;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .intro-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .variable-badge {
+            background-color: white;
+            border: 1px solid #bbf7d0;
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-size: 0.8rem;
+            color: #15803d;
+        }
+
+        .variable-badge strong {
+            display: block;
+            font-size: 0.95rem;
+            color: #14532d;
+        }
+
+        /* Activity Card */
+        .activity-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.75rem;
+            margin-bottom: 2.5rem;
+            background-color: var(--bg-accent);
+        }
+
+        .activity-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .activity-card p.scenario {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+            background: white;
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--brand-primary);
+        }
+
+        .task-list {
+            margin-left: 1.25rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .task-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Workspace Form Fields */
+        .workspace-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .workspace-grid {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 600px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .input-item label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .input-item input {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.4rem 0.6rem;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+
+        .input-item input:focus {
+            border-color: var(--brand-primary);
+        }
+
+        .discussion-section {
+            background-color: #eff6ff;
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            border-left: 3px solid #3b82f6;
+            font-size: 0.88rem;
+            color: #1e3a8a;
+        }
+
+        .discussion-section strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Print Specifics */
+        @media print {
+            body {
+                padding: 0;
+                background-color: white;
+            }
+            .activity-card {
+                background-color: white !important;
+                border: 1px solid #94a3b8 !important;
+                page-break-inside: avoid;
+            }
+            .workspace-grid {
+                border: 1px solid #94a3b8 !important;
+            }
+            .print-btn {
+                display: none !important;
+            }
+            .discussion-section {
+                border-left: 3px solid #000000 !important;
+                background-color: #f1f5f9 !important;
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header block -->
+    <div class="worksheet-header">
+        <div class="title-area">
+            <h1>🛠️ Workshop Activity Worksheet: The TVM Challenge</h1>
+            <p>Accounting & Finance Department • Introduction to Finance Workshop Activity Resource</p>
+        </div>
+        <button class="print-btn" onclick="window.print()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print Handout
+        </button>
+    </div>
+
+    <!-- Intro Box -->
+    <div class="intro-alert">
+        <div class="intro-alert-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            Key TVM Variable Abbreviations
+        </div>
+        <p style="font-size: 0.9rem; color: #166534;">Use these abbreviations when configuring inputs and variables on financial calculators or in Excel formulas:</p>
+        <div class="intro-grid">
+            <div class="variable-badge"><strong>PV</strong>Present Value</div>
+            <div class="variable-badge"><strong>FV</strong>Future Value</div>
+            <div class="variable-badge"><strong>PMT</strong>Payment (Annuity)</div>
+            <div class="variable-badge"><strong>I/Y</strong>Interest per Period</div>
+            <div class="variable-badge"><strong>N</strong>Number of Periods</div>
+        </div>
+    </div>
+
+    <!-- ACTIVITY 1: LATTE FACTOR -->
+    <div class="activity-card">
+        <h2>☕ Activity 1: The "Latte Factor"</h2>
+        <p class="scenario">
+            <strong>Scenario:</strong> Sarah is a first-year BSAF student. She buys a specialty coffee and a pastry every single morning before class, costing her exactly $8 a day, 5 days a week ($40/week or roughly $160/month). Sarah wonders what would happen if she skipped the cafe and invested that $160 every month into an S&P 500 Index Fund that returns an average of <strong>8% annually</strong>, compounded monthly.
+        </p>
+        <ul class="task-list">
+            <li><strong>Task 1:</strong> Calculate the <strong>Future Value (FV)</strong> of Sarah's monthly coffee money if she invests it for the next <strong>10 years</strong>.</li>
+            <li><strong>Task 2:</strong> How much of that final wealth is principal (Sarah's active cash) vs. compound interest (earned growth)?</li>
+        </ul>
+
+        <div class="workspace-title">Group Calc Workspace</div>
+        <div class="workspace-grid">
+            <div class="input-item">
+                <label>N (months):</label>
+                <input type="text" placeholder="e.g. 10 yrs × 12 = 120">
+            </div>
+            <div class="input-item">
+                <label>I/Y (monthly %):</label>
+                <input type="text" placeholder="e.g. 8% / 12 = 0.667%">
+            </div>
+            <div class="input-item">
+                <label>PV (starting cash):</label>
+                <input type="text" placeholder="e.g. $0">
+            </div>
+            <div class="input-item">
+                <label>PMT (monthly savings):</label>
+                <input type="text" placeholder="e.g. -$160">
+            </div>
+            <div class="input-item" style="grid-column: span 2;">
+                <label>Calculated Future Value (FV):</label>
+                <input type="text" placeholder="Find via Interactive Visualizer or Excel" style="border-color: var(--brand-success)">
+            </div>
+        </div>
+
+        <div class="discussion-section">
+            <strong>🗣️ Group Discussion Question:</strong>
+            Is the convenience of buying coffee daily worth the lost future wealth? Discuss how tiny, everyday micro-expenses impact your long-term savings rate.
+        </div>
+    </div>
+
+    <!-- ACTIVITY 2: CAR LOAN TRAP -->
+    <div class="activity-card">
+        <h2>🚗 Activity 2: The Car Dealership Trap</h2>
+        <p class="scenario">
+            <strong>Scenario:</strong> You've just graduated and secured a high-paying corporate finance role! You need a reliable vehicle and select a car costing $25,000. The dealership presents you with two financing paths:
+            <br><br>
+            • <strong>Option A:</strong> A 3-year (36 months) loan at a <strong>4.5% annual interest rate</strong>.
+            <br>
+            • <strong>Option B:</strong> A 6-year (72 months) loan at a <strong>6.5% annual interest rate</strong> (The salesperson strongly pushes this option because "the monthly payment is so much lower!").
+        </p>
+        <ul class="task-list">
+            <li><strong>Task 1:</strong> Calculate the monthly payment (<strong>PMT</strong>) for Option A and Option B.</li>
+            <li><strong>Task 2:</strong> Calculate the total payments and total interest paid over the life of each loan.</li>
+        </ul>
+
+        <div class="workspace-title">Group Calc Workspace</div>
+        <div class="workspace-grid">
+            <div class="input-item">
+                <label>Option A PMT:</label>
+                <input type="text" placeholder="3-year Monthly payment">
+            </div>
+            <div class="input-item">
+                <label>Option A Total Interest:</label>
+                <input type="text" placeholder="Total interest paid">
+            </div>
+            <div class="input-item">
+                <label>Option A Total Cost:</label>
+                <input type="text" placeholder="Principal + Interest">
+            </div>
+            <div class="input-item">
+                <label>Option B PMT:</label>
+                <input type="text" placeholder="6-year Monthly payment">
+            </div>
+            <div class="input-item">
+                <label>Option B Total Interest:</label>
+                <input type="text" placeholder="Total interest paid">
+            </div>
+            <div class="input-item">
+                <label>Option B Total Cost:</label>
+                <input type="text" placeholder="Principal + Interest">
+            </div>
+        </div>
+
+        <div class="discussion-section" style="border-left-color: var(--brand-danger); background-color: #fff1f2; color: #9f1239;">
+            <strong>🗣️ Group Discussion Question:</strong>
+            Why do dealerships aggressively promote long-term loans with high amortization schedules? As a finance professional, which loan would you select and why?
+        </div>
+    </div>
+
+    <!-- ACTIVITY 3: MILLIONAIRE BLUEPRINT -->
+    <div class="activity-card">
+        <h2>💰 Activity 3: The Millionaire Blueprint</h2>
+        <p class="scenario">
+            <strong>Scenario:</strong> Let's mathematically reverse engineer a millionaire. You are currently 20 years old and set a firm goal to accumulate exactly $1,000,000 in your retirement portfolio by age 60 (40 years from now). You plan to invest in a low-cost stock index fund with an average annual yield of <strong>9%</strong>, compounding annually.
+        </p>
+        <ul class="task-list">
+            <li><strong>Task 1:</strong> Calculate the required annual savings (<strong>PMT</strong>) to reach the target $1M goal starting at age 20.</li>
+            <li><strong>Task 2:</strong> What if you delay by 10 years and start saving at age 30 instead (giving you 30 years to compound)? Recalculate PMT.</li>
+        </ul>
+
+        <div class="workspace-title">Group Calc Workspace</div>
+        <div class="workspace-grid">
+            <div class="input-item">
+                <label>Target Amount (FV):</label>
+                <input type="text" placeholder="$1,000,000" disabled style="background-color: var(--bg-accent)">
+            </div>
+            <div class="input-item">
+                <label>Annual Return (I/Y):</label>
+                <input type="text" placeholder="9.0%" disabled style="background-color: var(--bg-accent)">
+            </div>
+            <div class="input-item">
+                <label>Retirement Age:</label>
+                <input type="text" placeholder="Age 60" disabled style="background-color: var(--bg-accent)">
+            </div>
+            <div class="input-item" style="grid-column: span 3;">
+                <label>Annual Contribution (Starting at 20 - 40 Years to grow):</label>
+                <input type="text" placeholder="Required annual contribution ($)" style="border-color: var(--brand-success)">
+            </div>
+            <div class="input-item" style="grid-column: span 3;">
+                <label>Annual Contribution (Starting at 30 - 30 Years to grow):</label>
+                <input type="text" placeholder="Required annual contribution ($)" style="border-color: var(--brand-danger)">
+            </div>
+        </div>
+
+        <div class="discussion-section" style="border-left-color: var(--brand-warning); background-color: #fffbeb; color: #92400e;">
+            <strong>🗣️ Group Discussion Question:</strong>
+            Compare the annual savings required for age 20 vs. age 30. How does a 10-year delay mathematically explain the "cost of waiting" and compound acceleration?
+        </div>
+    </div>
+
+</body>
+</html>
